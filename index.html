@@ -1,0 +1,3695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flowtech App</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap");
+
+    :root {
+      --bg: #02112c;
+      --bg-soft: #0b1d43;
+      --surface: #f4f6fb;
+      --surface-2: #e9edf6;
+      --card: #ffffff;
+      --text: #061126;
+      --muted: #60708f;
+      --line: #dce3ef;
+      --blue: #2573ff;
+      --blue-deep: #0d2f76;
+      --blue-soft: #dfe9ff;
+      --green: #2bb765;
+      --red: #ea4d5d;
+      --yellow: #f6b223;
+      --cyan: #5ccfff;
+      --shadow: 0 24px 60px rgba(0, 8, 28, 0.35);
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Outfit", sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(37, 115, 255, 0.28), transparent 28%),
+        linear-gradient(180deg, #04132f 0%, #020b1d 100%);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .app-shell {
+      width: min(100%, 430px);
+    }
+
+    .phone {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 12%),
+        linear-gradient(145deg, #020917 0%, #0b1935 45%, #020917 100%);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 34px;
+      padding: 8px;
+      box-shadow:
+        0 30px 80px rgba(0, 8, 28, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .phone::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 128px;
+      height: 22px;
+      border-radius: 0 0 16px 16px;
+      background: #081127;
+      z-index: 10;
+    }
+
+    .app {
+      position: relative;
+      min-height: 860px;
+      overflow: hidden;
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.55), transparent 18%),
+        var(--surface);
+    }
+
+    .screen {
+      display: none;
+      min-height: 860px;
+      background: var(--surface);
+      padding: 18px 18px 84px;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .screen.dark-screen {
+      background: linear-gradient(180deg, #071532 0%, #0b234e 100%);
+      color: #fff;
+    }
+
+    .statusbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .signal,
+    .battery {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .signal span {
+      width: 3px;
+      background: currentColor;
+      border-radius: 3px;
+    }
+
+    .signal span:nth-child(1) { height: 5px; opacity: 0.45; }
+    .signal span:nth-child(2) { height: 7px; opacity: 0.65; }
+    .signal span:nth-child(3) { height: 9px; opacity: 0.8; }
+    .signal span:nth-child(4) { height: 11px; }
+
+    .wifi {
+      width: 12px;
+      height: 12px;
+      border: 2px solid transparent;
+      border-top-color: currentColor;
+      border-radius: 50%;
+      position: relative;
+      transform: rotate(45deg);
+    }
+
+    .wifi::after {
+      content: "";
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      background: currentColor;
+      border-radius: 50%;
+      right: -2px;
+      top: -2px;
+    }
+
+    .battery {
+      width: 21px;
+      height: 11px;
+      border: 1.8px solid currentColor;
+      border-radius: 3px;
+      padding: 1px;
+      position: relative;
+    }
+
+    .battery::after {
+      content: "";
+      position: absolute;
+      right: -4px;
+      top: 2px;
+      width: 2px;
+      height: 5px;
+      background: currentColor;
+      border-radius: 1px;
+    }
+
+    .battery-level {
+      width: 70%;
+      height: 100%;
+      border-radius: 1px;
+      background: currentColor;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar h1,
+    .topbar h2 {
+      font-size: 19px;
+      font-weight: 600;
+      color: inherit;
+    }
+
+    .brand {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--blue);
+      letter-spacing: -0.02em;
+    }
+
+    .icon-btn,
+    .back-btn {
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .back-btn {
+      width: 26px;
+      height: 26px;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #121d33;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--green);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow:
+        0 16px 34px rgba(15, 32, 74, 0.06),
+        0 2px 8px rgba(15, 32, 74, 0.04);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .hero-card {
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .hero-preview {
+      position: relative;
+      height: 230px;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #d7e1e8;
+      margin-top: 12px;
+    }
+
+    .hero-preview::before,
+    .hero-preview::after {
+      content: none;
+    }
+
+    .login-preview .water-shine {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(115deg, rgba(255,255,255,0.28) 0%, transparent 18%, transparent 72%, rgba(255,255,255,0.08) 100%),
+        repeating-linear-gradient(-8deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 12px);
+      mix-blend-mode: screen;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .hero-photo,
+    .map-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .hero-preview::selection,
+    .map-view::selection {
+      background: transparent;
+    }
+
+    .metric-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 82px;
+    }
+
+    .metric-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .metric-icon.green { background: rgba(43, 183, 101, 0.14); color: var(--green); }
+    .metric-icon.cyan { background: rgba(92, 207, 255, 0.18); color: #1499d9; }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 31px;
+      line-height: 1;
+      font-weight: 700;
+      color: #162238;
+    }
+
+    .metric-unit {
+      font-size: 15px;
+      font-weight: 600;
+      color: #162238;
+    }
+
+    .schedule-card {
+      margin: 10px 0 14px;
+      padding-top: 16px;
+      padding-bottom: 16px;
+    }
+
+    .schedule-time {
+      margin-top: 4px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0d1630;
+    }
+
+    .primary-btn,
+    .danger-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      height: 42px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(37, 115, 255, 0.22);
+    }
+
+    .primary-btn {
+      background: linear-gradient(180deg, #2b80ff 0%, #1b63eb 100%);
+    }
+
+    .danger-btn {
+      background: linear-gradient(180deg, #f2606d 0%, #e84656 100%);
+      box-shadow: none;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(37, 115, 255, 0.18);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--blue-deep);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .secondary-btn.inline-btn {
+      width: auto;
+      padding: 0 16px;
+    }
+
+    .secondary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .button-row,
+    .control-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .badge.idle {
+      background: #dfe8fb;
+      color: #204f9f;
+    }
+
+    .badge.paused {
+      background: #fff1d8;
+      color: #9b6807;
+    }
+
+    .badge.alert {
+      background: #fde7ea;
+      color: #d24b5a;
+    }
+
+    .alert-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #fff5de;
+      color: #8b6106;
+      border: 1px solid #f0d08a;
+      margin: 12px 0;
+    }
+
+    .alert-banner::before {
+      content: "!";
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.58);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .alert-banner strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .alert-banner span {
+      display: block;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .alert-banner.red {
+      background: #fdecef;
+      color: #b33b4a;
+      border-color: #f2bcc5;
+    }
+
+    .alert-banner.green {
+      background: #e8f7ef;
+      color: #218754;
+      border-color: #caebda;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f1a32;
+    }
+
+    .panel-subtitle,
+    .mini-note {
+      margin-top: 4px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .system-panel,
+    .aerator-card {
+      margin-top: 12px;
+    }
+
+    .system-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .system-item {
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--surface-2);
+    }
+
+    .system-item strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 16px;
+      color: #101a31;
+    }
+
+    .feed-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .feed-item {
+      display: grid;
+      grid-template-columns: 10px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .feed-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 0 4px rgba(37, 115, 255, 0.12);
+    }
+
+    .feed-item.red .feed-dot { background: var(--red); box-shadow: 0 0 0 4px rgba(234, 77, 93, 0.12); }
+    .feed-item.green .feed-dot { background: var(--green); box-shadow: 0 0 0 4px rgba(43, 183, 101, 0.12); }
+    .feed-item.yellow .feed-dot { background: var(--yellow); box-shadow: 0 0 0 4px rgba(246, 178, 35, 0.14); }
+
+    .feed-copy strong {
+      display: block;
+      font-size: 13px;
+      color: #132038;
+    }
+
+    .feed-copy span,
+    .feed-time {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .aerator-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 16px;
+      background: #eff5ff;
+    }
+
+    .aerator-state {
+      font-size: 14px;
+      font-weight: 700;
+      color: #12223f;
+    }
+
+    .aerator-meta {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .solar-card {
+      margin-top: 12px;
+    }
+
+    .solar-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fef7d6 0%, #fff0be 100%);
+      border: 1px solid #f4dd8e;
+    }
+
+    .solar-state {
+      font-size: 14px;
+      font-weight: 700;
+      color: #6e4f00;
+    }
+
+    .solar-meta {
+      margin-top: 3px;
+      font-size: 12px;
+      color: #90712a;
+      line-height: 1.4;
+    }
+
+    .solar-progress {
+      margin-top: 14px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e5ebf5;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #f4b223 0%, #2bb765 100%);
+      transition: width 0.25s ease;
+    }
+
+    .program-section-note {
+      margin: 4px 0 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .alarm-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .alarm-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: none;
+      background: linear-gradient(180deg, #07101e 0%, #020814 100%);
+      color: #fff;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    .alarm-row:not(.active) {
+      opacity: 0.46;
+    }
+
+    .alarm-time {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .alarm-copy {
+      margin-top: 4px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.72);
+    }
+
+    .alarm-toggle {
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      position: relative;
+      flex-shrink: 0;
+      background: rgba(255,255,255,0.18);
+      transition: background 0.2s ease;
+    }
+
+    .alarm-toggle::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+      transition: transform 0.2s ease;
+    }
+
+    .alarm-row.active .alarm-toggle {
+      background: linear-gradient(180deg, #36d977 0%, #23b85f 100%);
+    }
+
+    .alarm-row.active .alarm-toggle::after {
+      transform: translateX(20px);
+    }
+
+    .control-card {
+      padding: 16px;
+    }
+
+    .control-pad {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0) 38%),
+        linear-gradient(180deg, #e8ebf6 0%, #eef1f9 100%);
+      border-radius: 26px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 58px);
+      align-items: center;
+      justify-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.85);
+    }
+
+    .pad-btn {
+      width: 48px;
+      height: 48px;
+      border: none;
+      border-radius: 18px;
+      background: #0d2b69;
+      color: #fff;
+      font-size: 28px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 12px 22px rgba(13, 43, 105, 0.18);
+    }
+
+    .pad-btn.center {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      font-size: 30px;
+    }
+
+    .pad-empty {
+      width: 48px;
+      height: 48px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 8px 0 14px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .slider-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #121d33;
+    }
+
+    .slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue) 70%, #c8d5ef 70%);
+      outline: none;
+    }
+
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 115, 255, 0.18);
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 4px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .toggle {
+      width: 54px;
+      height: 30px;
+      border-radius: 999px;
+      background: #d8dfef;
+      position: relative;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .toggle::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      transition: transform 0.2s ease;
+    }
+
+    .toggle.on {
+      background: var(--blue);
+    }
+
+    .toggle.on::after {
+      transform: translateX(24px);
+    }
+
+    .days {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0 14px;
+      flex-wrap: wrap;
+    }
+
+    .day-btn {
+      border: none;
+      background: transparent;
+      color: #38475f;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 9px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .day-btn.active {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .program-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .routine {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+      gap: 12px;
+    }
+
+    .routine + .routine {
+      border-top: 1px solid var(--line);
+    }
+
+    .routine-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .routine-sub {
+      color: #28354f;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .program-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 0 16px 16px;
+    }
+
+    .time-field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .time-input {
+      width: 100%;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #132038;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 0 14px;
+      outline: none;
+    }
+
+    .time-input:focus {
+      border-color: rgba(37, 115, 255, 0.4);
+      box-shadow: 0 0 0 4px rgba(37, 115, 255, 0.08);
+    }
+
+    .program-summary-note {
+      padding: 0 16px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .total-runtime {
+      margin: 18px 0 20px;
+    }
+
+    .total-runtime .muted {
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      font-weight: 700;
+    }
+
+    .total-runtime strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 22px;
+      color: #0e1831;
+    }
+
+    .map-screen {
+      padding-left: 0;
+      padding-right: 0;
+      padding-bottom: 88px;
+    }
+
+    .map-screen .statusbar,
+    .map-screen .topbar {
+      padding-left: 18px;
+      padding-right: 18px;
+      color: #fff;
+    }
+
+    .map-view {
+      position: relative;
+      height: 604px;
+      overflow: hidden;
+      background: #173e48;
+    }
+
+    .map-view::before {
+      content: none;
+    }
+
+    .map-view::after {
+      content: none;
+    }
+
+    .map-stage {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .map-stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(2, 11, 29, 0.12) 0%, rgba(2, 11, 29, 0.45) 100%);
+      pointer-events: none;
+    }
+
+    .route-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .route-base {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.38);
+      stroke-width: 1.35;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 2.6 2.2;
+    }
+
+    .route-progress {
+      fill: none;
+      stroke: #68efff;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 12px rgba(104, 239, 255, 0.72));
+    }
+
+    .robot-marker {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(180deg, #61d8ff 0%, #1978ff 100%);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 0 0 7px rgba(97, 216, 255, 0.16),
+        0 12px 22px rgba(0, 0, 0, 0.28);
+      z-index: 3;
+      transition: left 0.22s linear, top 0.22s linear;
+    }
+
+    .robot-marker::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .robot-marker.pulse {
+      animation: markerPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes markerPulse {
+      0%, 100% { box-shadow: 0 0 0 7px rgba(97, 216, 255, 0.16), 0 12px 22px rgba(0, 0, 0, 0.28); }
+      50% { box-shadow: 0 0 0 14px rgba(97, 216, 255, 0.08), 0 12px 22px rgba(0, 0, 0, 0.28); }
+    }
+
+    .map-hud {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 18px;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .glass-card {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 18px;
+      color: #fff;
+      background: rgba(6, 16, 38, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+    }
+
+    .glass-card .metric-label {
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 6px;
+    }
+
+    .glass-card strong {
+      display: block;
+      font-size: 16px;
+      color: #fff;
+    }
+
+    .map-alert {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 104px;
+      z-index: 4;
+      margin: 0;
+    }
+
+    .map-bottom-panel {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 4;
+      padding: 18px;
+      background: linear-gradient(180deg, rgba(2, 11, 29, 0) 0%, rgba(2, 11, 29, 0.72) 18%, rgba(2, 11, 29, 0.96) 100%);
+    }
+
+    .route-chip-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: #fff;
+      color: #0b234e;
+    }
+
+    .map-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .mini-kpi {
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      backdrop-filter: blur(8px);
+    }
+
+    .mini-kpi span {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .mini-kpi strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .alert-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .alert-card {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 16px 14px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      box-shadow: 0 10px 22px rgba(17, 30, 66, 0.05);
+    }
+
+    .alert-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .alert-card.red {
+      background: #fdecef;
+      border-color: #f7cfd4;
+    }
+
+    .alert-card.red .alert-icon {
+      background: #fce0e4;
+      color: #e54c5c;
+    }
+
+    .alert-card.yellow {
+      background: #fff5de;
+      border-color: #f8e2a8;
+    }
+
+    .alert-card.yellow .alert-icon {
+      background: #ffefc2;
+      color: #efb11f;
+    }
+
+    .alert-card.blue {
+      background: #e8f0ff;
+      border-color: #cfdcff;
+    }
+
+    .alert-card.blue .alert-icon {
+      background: #d7e4ff;
+      color: #2a6efe;
+    }
+
+    .alert-card.green {
+      background: #e7f8ef;
+      border-color: #ccefdc;
+    }
+
+    .alert-card.green .alert-icon {
+      background: #d4f2e2;
+      color: #23af62;
+    }
+
+    .alert-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .alert-sub {
+      font-size: 14px;
+      color: #38475f;
+      font-weight: 500;
+    }
+
+    .alert-time {
+      font-size: 13px;
+      color: #5f6f89;
+      font-weight: 600;
+    }
+
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: #0f2555;
+      color: #fff;
+      border: none;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .history-metric {
+      padding: 14px;
+      min-height: 82px;
+    }
+
+    .history-metric strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 18px;
+      color: #101a31;
+    }
+
+    .chart-card {
+      margin-top: 12px;
+      padding-bottom: 10px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      margin-top: 12px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #f7f9fe 0%, #eef3fb 100%);
+      border: 1px solid #e0e7f4;
+      padding: 8px 10px 12px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
+    }
+
+    .chart-note {
+      position: absolute;
+      left: 52%;
+      top: 18px;
+      transform: translateX(-50%);
+      background: #163260;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-align: center;
+      box-shadow: 0 8px 18px rgba(10, 33, 84, 0.22);
+    }
+
+    .chart-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a2742;
+      margin-bottom: 2px;
+    }
+
+    .event-row {
+      display: grid;
+      grid-template-columns: 16px 44px 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0;
+      font-size: 14px;
+    }
+
+    .event-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 2px solid;
+      justify-self: center;
+    }
+
+    .event-dot.blue { border-color: var(--blue); }
+    .event-dot.green { border-color: var(--green); }
+
+    .navbar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.82), rgba(255,255,255,0.96));
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      backdrop-filter: blur(14px);
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: #5c6b84;
+      font-family: inherit;
+      font-size: 10px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+    }
+
+    .nav-btn.active {
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .login-screen {
+      background:
+        radial-gradient(circle at top, rgba(53, 128, 255, 0.38), transparent 30%),
+        linear-gradient(180deg, #051022 0%, #0a2148 55%, #07152f 100%);
+      color: #fff;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      padding: 26px 24px 34px;
+    }
+
+    .login-screen.active {
+      display: flex;
+    }
+
+    .login-logo {
+      font-size: 42px;
+      font-weight: 800;
+      color: #49a2ff;
+      letter-spacing: -0.04em;
+      margin-bottom: 8px;
+    }
+
+    .login-title {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.82);
+      line-height: 1.5;
+      margin-bottom: 26px;
+    }
+
+    .login-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 18px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    .login-card-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .login-card-subtitle {
+      font-size: 13px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.76);
+      margin-bottom: 18px;
+    }
+
+    .login-fields {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .field input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #fff;
+      font: inherit;
+      outline: none;
+    }
+
+    .field input::placeholder {
+      color: rgba(255, 255, 255, 0.58);
+    }
+
+    .login-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 16px;
+    }
+
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-row input {
+      accent-color: #4b9dff;
+    }
+
+    .login-btn {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #2c83ff 0%, #1c65ec 100%);
+      color: #fff;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 14px 28px rgba(37, 115, 255, 0.28);
+      margin-bottom: 12px;
+    }
+
+    .login-foot {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.74);
+      margin-top: 18px;
+    }
+
+    #screen-dashboard {
+      background: linear-gradient(180deg, #f5f7fc 0%, #eef3fb 72%, #e8eef9 100%);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: rgba(31, 214, 111, 0.12);
+      color: #97f2bc;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 18px;
+      width: fit-content;
+    }
+
+    .status-pill span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #39d97a;
+      box-shadow: 0 0 10px rgba(57, 217, 122, 0.6);
+    }
+
+    .ghost-link {
+      border: none;
+      background: transparent;
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+      opacity: 0.82;
+      cursor: pointer;
+    }
+
+    .topbar-note {
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .hide {
+      display: none;
+    }
+
+    @media (max-width: 430px) {
+      body {
+        padding: 0;
+      }
+
+      .app-shell,
+      .phone {
+        width: 100%;
+      }
+
+      .phone {
+        border-radius: 0;
+        border: none;
+        padding: 0;
+        box-shadow: none;
+      }
+
+      .phone::before {
+        display: none;
+      }
+
+      .app,
+      .screen {
+        border-radius: 0;
+        min-height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="phone">
+      <div class="app">
+        <section class="screen login-screen active" id="screen-login">
+          <div class="statusbar">
+            <span>10:30</span>
+            <div class="status-icons">
+              <div class="signal"><span></span><span></span><span></span><span></span></div>
+              <div class="wifi"></div>
+              <div class="battery"><div class="battery-level"></div></div>
+            </div>
+          </div>
+
+          <div class="login-logo">Flowtech</div>
+          <p class="login-title">App de controle do rob&ocirc; de oxigena&ccedil;&atilde;o para monitorar, programar e operar o rob&ocirc; direto do celular.</p>
+
+          <div class="login-card">
+            <div class="login-card-title">Entrar na plataforma</div>
+            <div class="login-card-subtitle">Acesse o painel para acompanhar o rob&ocirc;, visualizar o mapa do a&ccedil;ude e controlar as opera&ccedil;&otilde;es em tempo real.</div>
+
+            <div class="login-fields">
+              <label class="field">
+                <span>&#9993;</span>
+                <input type="email" id="loginEmail" placeholder="Digite seu e-mail" />
+              </label>
+              <label class="field">
+                <span>&#128274;</span>
+                <input type="password" id="loginPassword" placeholder="Digite sua senha" />
+              </label>
+            </div>
+
+            <div class="login-meta">
+              <label class="check-row">
+                <input type="checkbox" checked />
+                <span>Lembrar acesso</span>
+              </label>
+              <button class="ghost-link" type="button">Esqueci a senha</button>
+            </div>
+
+            <button class="login-btn" type="button" onclick="showScreen('dashboard')">Entrar</button>
+
+            <div class="status-pill"><span></span> Rob&ocirc; pronto para conex&atilde;o</div>
+          </div>
+
+          <div class="login-foot">
+            <span>Monitoramento em tempo real</span>
+            <span>&#8226;</span>
+            <span>Programa&ccedil;&atilde;o autom&aacute;tica</span>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-dashboard">
+          <div class="statusbar">
+            <span>10:30</span>
+            <div class="status-icons">
+              <div class="signal"><span></span><span></span><span></span><span></span></div>
+              <div class="wifi"></div>
+              <div class="battery"><div class="battery-level"></div></div>
+            </div>
+          </div>
+
+          <div class="topbar">
+            <div class="brand">Flowtech</div>
+            <button class="icon-btn" type="button" aria-label="Abrir alertas" onclick="showScreen('alertas')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5" />
+                <path d="M9 17a3 3 0 0 0 6 0" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="row-between" style="margin-bottom: 10px;">
+            <span class="section-label" style="margin-bottom: 0;">Rob&ocirc; conectado</span>
+            <span class="badge idle" id="dashboardStatusBadge" data-role="robot-status-badge">Pronto</span>
+          </div>
+
+          <div class="card hero-card">
+            <div class="hero-preview">
+              <img
+                class="hero-photo"
+                src="https://i.ibb.co/RkspNQy7/Whats-App-Image-2026-04-17-at-00-32-12.jpg"
+                alt="Vista do acude no dashboard do app"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card metric-card">
+              <div class="metric-icon green">&#128267;</div>
+              <div>
+                <div class="metric-label">Bateria</div>
+                <div><span class="metric-value" id="dashboardBatteryValue">100</span> <span class="metric-unit">%</span></div>
+              </div>
+            </div>
+            <div class="card metric-card">
+              <div class="metric-icon cyan">&#128167;</div>
+              <div>
+                <div class="metric-label">Oxig&ecirc;nio</div>
+                <div><span class="metric-value" id="dashboardOxygenValue" style="font-size: 24px;">4.8</span> <span class="metric-unit">mg/L</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert-banner red is-hidden" id="dashboardAlertBanner">
+            <div>
+              <strong>Bateria baixa</strong>
+              <span>O sistema ir&aacute; reduzir a velocidade e sugerir retorno assistido.</span>
+            </div>
+          </div>
+
+          <div class="card system-panel">
+            <div class="panel-title">Opera&ccedil;&atilde;o inteligente</div>
+            <div class="panel-subtitle">Mapa, rota, bateria, alertas e aerador sincronizados em um &uacute;nico fluxo autom&aacute;tico.</div>
+
+            <div class="system-grid">
+              <div class="system-item">
+                <div class="metric-label">Rota selecionada</div>
+                <strong id="dashboardRouteName">Rota Norte</strong>
+              </div>
+              <div class="system-item">
+                <div class="metric-label">Trajeto percorrido</div>
+                <strong id="dashboardCoverageValue">0%</strong>
+              </div>
+              <div class="system-item">
+                <div class="metric-label">Aerador</div>
+                <strong id="dashboardAeratorState">Conectado</strong>
+              </div>
+              <div class="system-item">
+                <div class="metric-label">Placa solar</div>
+                <strong id="dashboardSolarState">Em espera</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="card solar-card">
+            <div class="row-between">
+              <div>
+                <div class="panel-title" style="font-size: 15px;">Recarga pela placa solar</div>
+                <div class="panel-subtitle">Quando ativada, a bateria aumenta gradualmente at&eacute; 100%.</div>
+              </div>
+              <button class="secondary-btn inline-btn" id="dashboardSolarActionBtn" type="button">Iniciar recarga</button>
+            </div>
+
+            <div class="solar-progress">
+              <div class="progress-track">
+                <div class="progress-fill" id="dashboardSolarProgress"></div>
+              </div>
+              <div class="mini-note" id="dashboardSolarMeta" style="margin-top: 8px;">A placa solar est&aacute; pronta para recarregar quando necess&aacute;rio.</div>
+            </div>
+          </div>
+
+          <div class="card schedule-card">
+            <div class="panel-title" style="font-size: 15px;">Eventos em tempo real</div>
+            <div class="feed-list" id="dashboardEventFeed"></div>
+          </div>
+
+          <div class="button-row">
+            <button class="primary-btn" type="button" onclick="showScreen('mapa')">Abrir mapa inteligente</button>
+            <button class="secondary-btn" type="button" onclick="showScreen('controle')">Controle remoto</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-controle">
+          <div class="statusbar">
+            <span>10:30</span>
+            <div class="status-icons">
+              <div class="signal"><span></span><span></span><span></span><span></span></div>
+              <div class="wifi"></div>
+              <div class="battery"><div class="battery-level"></div></div>
+            </div>
+          </div>
+
+          <div class="topbar">
+            <div class="topbar-left">
+              <button class="back-btn" type="button" aria-label="Voltar" onclick="showScreen('dashboard')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <h1>Controle Remoto</h1>
+            </div>
+            <span class="topbar-note">Modo manual</span>
+          </div>
+
+          <div style="text-align: center; margin-bottom: 16px;">
+            <span class="badge idle" id="controlStatusBadge" data-role="robot-status-badge">Pronto</span>
+          </div>
+
+          <div class="card control-card">
+            <div class="control-pad">
+              <div class="pad-empty"></div>
+              <button class="pad-btn" type="button" data-direction="up" aria-label="Mover para cima">&#8593;</button>
+              <div class="pad-empty"></div>
+              <button class="pad-btn" type="button" data-direction="left" aria-label="Mover para a esquerda">&#8592;</button>
+              <button class="pad-btn center" id="operationToggleBtn" type="button" aria-label="Iniciar ou pausar opera&ccedil;&atilde;o">&#9658;</button>
+              <button class="pad-btn" type="button" data-direction="right" aria-label="Mover para a direita">&#8594;</button>
+              <div class="pad-empty"></div>
+              <button class="pad-btn" type="button" data-direction="down" aria-label="Mover para baixo">&#8595;</button>
+              <div class="pad-empty"></div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="slider-row">
+              <span class="slider-label">Velocidade</span>
+              <input class="slider" id="speedSlider" type="range" min="0" max="100" value="70" />
+              <strong id="speedValue" style="font-size: 14px; color: #162238;">70%</strong>
+            </div>
+
+            <div class="toggle-row" style="margin-top: 18px;">
+              <span>Modo autom&aacute;tico</span>
+              <button class="toggle on" id="autoModeToggle" type="button" aria-label="Alternar modo autom&aacute;tico"></button>
+            </div>
+
+            <div class="toggle-row">
+              <span>Alertas sonoros</span>
+              <button class="toggle" id="soundToggle" type="button" aria-label="Alternar alertas sonoros"></button>
+            </div>
+          </div>
+
+          <div class="card aerator-card">
+            <div class="row-between">
+              <div>
+                <div class="panel-title" style="font-size: 15px;">Aerador conectado</div>
+                <div class="mini-note">Quando o rob&ocirc; est&aacute; em opera&ccedil;&atilde;o, o sistema pode ligar o aerador automaticamente.</div>
+              </div>
+              <button class="toggle on" id="aeratorConnectToggle" type="button" aria-label="Conectar ou desconectar aerador"></button>
+            </div>
+
+            <div class="aerator-status">
+              <div>
+                <div class="aerator-state" id="aeratorStateText">Aguardando automa&ccedil;&atilde;o</div>
+                <div class="aerator-meta" id="aeratorMetaText">Conectado e pronto para operar com o rob&ocirc;.</div>
+              </div>
+              <button class="secondary-btn inline-btn" id="aeratorActionBtn" type="button">Ligar manual</button>
+            </div>
+          </div>
+
+          <div class="card solar-card">
+            <div class="row-between">
+              <div>
+                <div class="panel-title" style="font-size: 15px;">Recarga solar</div>
+                <div class="mini-note">Use a placa solar para elevar a bateria quando ela atingir n&iacute;vel cr&iacute;tico.</div>
+              </div>
+              <button class="toggle on" id="solarModeToggle" type="button" aria-label="Ativar ou desativar placa solar"></button>
+            </div>
+
+            <div class="solar-status">
+              <div>
+                <div class="solar-state" id="solarStateText">Placa pronta para recarregar</div>
+                <div class="solar-meta" id="solarMetaText">A recarga pode ser iniciada manualmente ou sugerida automaticamente aos 20%.</div>
+              </div>
+              <button class="secondary-btn inline-btn" id="solarChargeBtn" type="button">Recarregar</button>
+            </div>
+          </div>
+
+          <div class="control-actions">
+            <button class="secondary-btn" type="button" onclick="showScreen('mapa')">Ir para o mapa</button>
+            <button class="danger-btn" id="shutdownRobotBtn" type="button">Encerrar opera&ccedil;&atilde;o</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-programar">
+          <div class="statusbar">
+            <span>10:30</span>
+            <div class="status-icons">
+              <div class="signal"><span></span><span></span><span></span><span></span></div>
+              <div class="wifi"></div>
+              <div class="battery"><div class="battery-level"></div></div>
+            </div>
+          </div>
+
+          <div class="topbar">
+            <div class="topbar-left">
+              <button class="back-btn" type="button" aria-label="Voltar" onclick="showScreen('dashboard')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <h1>Programa&ccedil;&atilde;o</h1>
+            </div>
+            <span class="topbar-note">+ Nova</span>
+          </div>
+
+          <div class="section-label">Rotinas ativas</div>
+          <div class="program-section-note">Programe o hor&aacute;rio de ligar e desligar como no estilo de alarme, com dias da semana e ativa&ccedil;&atilde;o independente.</div>
+
+          <div class="days">
+            <button class="day-btn active" data-day="Seg" type="button">Seg</button>
+            <button class="day-btn active" data-day="Ter" type="button">Ter</button>
+            <button class="day-btn active" data-day="Qua" type="button">Qua</button>
+            <button class="day-btn active" data-day="Qui" type="button">Qui</button>
+            <button class="day-btn active" data-day="Sex" type="button">Sex</button>
+            <button class="day-btn" data-day="S&aacute;b" type="button">S&aacute;b</button>
+            <button class="day-btn" data-day="Dom" type="button">Dom</button>
+          </div>
+
+          <div class="card program-card">
+            <div class="routine">
+              <div>
+                <div class="routine-title">Programa&ccedil;&atilde;o personalizada</div>
+                <div class="routine-sub">Defina o hor&aacute;rio que o rob&ocirc; deve iniciar e encerrar a opera&ccedil;&atilde;o automaticamente.</div>
+              </div>
+              <button class="toggle on" id="scheduleToggle" type="button" aria-label="Ativar ou desativar programação autom&aacute;tica"></button>
+            </div>
+
+            <div class="program-form-grid">
+              <label class="time-field">
+                <span class="metric-label">In&iacute;cio</span>
+                <input class="time-input" id="scheduleStartInput" type="time" value="17:30" />
+              </label>
+              <label class="time-field">
+                <span class="metric-label">T&eacute;rmino</span>
+                <input class="time-input" id="scheduleEndInput" type="time" value="20:30" />
+              </label>
+            </div>
+
+            <div class="program-summary-note" id="programScheduleNote">Programa&ccedil;&atilde;o ativa de 17:30 at&eacute; 20:30 nos dias selecionados.</div>
+
+            <div class="alarm-list">
+              <button class="alarm-row active" id="startAlarmRow" type="button">
+                <div>
+                  <div class="alarm-time" id="startAlarmTime">17:30</div>
+                  <div class="alarm-copy">Hora de ligar o rob&ocirc; nos dias escolhidos.</div>
+                </div>
+                <span class="alarm-toggle" id="startAlarmToggle" aria-hidden="true"></span>
+              </button>
+
+              <button class="alarm-row active" id="endAlarmRow" type="button">
+                <div>
+                  <div class="alarm-time" id="endAlarmTime">20:30</div>
+                  <div class="alarm-copy">Hora de encerrar a opera&ccedil;&atilde;o automaticamente.</div>
+                </div>
+                <span class="alarm-toggle" id="endAlarmToggle" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="total-runtime">
+            <div class="muted">Programa&ccedil;&atilde;o salva</div>
+            <strong id="programSummary">17:30 - 20:30</strong>
+          </div>
+
+          <div class="button-row">
+            <button class="primary-btn" id="saveScheduleBtn" type="button">Salvar hor&aacute;rio</button>
+          </div>
+        </section>
+
+        <section class="screen dark-screen map-screen" id="screen-mapa">
+          <div class="statusbar">
+            <span>10:30</span>
+            <div class="status-icons">
+              <div class="signal"><span></span><span></span><span></span><span></span></div>
+              <div class="wifi"></div>
+              <div class="battery"><div class="battery-level"></div></div>
+            </div>
+          </div>
+
+          <div class="topbar">
+            <div class="topbar-left">
+              <button class="back-btn" type="button" aria-label="Voltar" onclick="showScreen('dashboard')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <h1>Mapa</h1>
+            </div>
+            <button class="icon-btn" type="button" aria-label="Configura&ccedil;&otilde;es do mapa">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 4v2" />
+                <path d="M12 18v2" />
+                <path d="M4 12H2" />
+                <path d="M22 12h-2" />
+                <path d="m19.1 4.9-1.4 1.4" />
+                <path d="m6.3 17.7-1.4 1.4" />
+                <path d="m19.1 19.1-1.4-1.4" />
+                <path d="m6.3 6.3-1.4-1.4" />
+                <circle cx="12" cy="12" r="3.5" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="map-view">
+            <div class="map-stage">
+              <img
+                class="map-photo"
+                src="https://i.ibb.co/vCHCfFfz/Chat-GPT-Image-17-de-abr-de-2026-10-19-54.png"
+                alt="Imagem principal exibida na tela de mapa"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+              />
+
+              <svg class="route-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <polyline class="route-base" id="routeBasePath" points="" />
+                <polyline class="route-progress" id="routeProgressPath" points="" />
+              </svg>
+
+              <div class="robot-marker" id="robotMarker"></div>
+
+              <div class="map-hud">
+                <div class="glass-card">
+                  <div class="metric-label">Status do rob&ocirc;</div>
+                  <strong id="mapStatusText">Pronto para iniciar</strong>
+                  <div class="mini-note" id="mapStatusDetail" style="color: rgba(255,255,255,0.72); margin-top: 6px;">Selecione uma rota e comece a simula&ccedil;&atilde;o.</div>
+                </div>
+                <div class="glass-card">
+                  <div class="metric-label">Posi&ccedil;&atilde;o</div>
+                  <strong id="mapPositionText">Setor inicial</strong>
+                  <div class="mini-note" id="mapCoverageText" style="color: rgba(255,255,255,0.72); margin-top: 6px;">Trajeto percorrido: 0%</div>
+                </div>
+              </div>
+
+              <div class="alert-banner red map-alert is-hidden" id="mapAlertBanner">
+                <div>
+                  <strong>Bateria baixa</strong>
+                  <span>Retorno assistido sugerido. O sistema est&aacute; preservando energia.</span>
+                </div>
+              </div>
+
+              <div class="map-bottom-panel">
+                <div class="route-chip-row">
+                  <button class="chip-btn active" data-route="norte" type="button">Rota Norte</button>
+                  <button class="chip-btn" data-route="circular" type="button">Rota Circular</button>
+                </div>
+
+                <div class="map-stat-grid">
+                  <div class="mini-kpi">
+                    <span>Status</span>
+                    <strong id="mapMiniStatus">Pronto</strong>
+                  </div>
+                  <div class="mini-kpi">
+                    <span>Bateria</span>
+                    <strong id="mapBatteryValue">100%</strong>
+                  </div>
+                  <div class="mini-kpi">
+                    <span>Oxig&ecirc;nio</span>
+                    <strong id="mapOxygenValue">4.8 mg/L</strong>
+                  </div>
+                  <div class="mini-kpi">
+                    <span>Aerador</span>
+                    <strong id="mapAeratorValue">Conectado</strong>
+                  </div>
+                </div>
+
+                <div class="button-row">
+                  <button class="secondary-btn" id="defineRouteBtn" type="button">Definir rota</button>
+                  <button class="primary-btn" id="startRouteBtn" type="button">Come&ccedil;ar rota</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-alertas">
+          <div class="statusbar">
+            <span>10:30</span>
+            <div class="status-icons">
+              <div class="signal"><span></span><span></span><span></span><span></span></div>
+              <div class="wifi"></div>
+              <div class="battery"><div class="battery-level"></div></div>
+            </div>
+          </div>
+
+          <div class="topbar">
+            <div class="topbar-left">
+              <button class="back-btn" type="button" aria-label="Voltar" onclick="showScreen('dashboard')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <h1>Alertas</h1>
+            </div>
+            <button class="link-btn" id="markAllBtn" type="button">Marcar todas como lidas</button>
+          </div>
+
+          <div class="alert-list" id="alertList"></div>
+        </section>
+
+        <section class="screen" id="screen-historico">
+          <div class="statusbar">
+            <span>10:30</span>
+            <div class="status-icons">
+              <div class="signal"><span></span><span></span><span></span><span></span></div>
+              <div class="wifi"></div>
+              <div class="battery"><div class="battery-level"></div></div>
+            </div>
+          </div>
+
+          <div class="history-header">
+            <div class="topbar-left">
+              <button class="back-btn" type="button" aria-label="Voltar" onclick="showScreen('dashboard')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <h1>Hist&oacute;rico</h1>
+            </div>
+            <button class="filter-chip" type="button">Hoje
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="grid-2">
+            <div class="card history-metric">
+              <div class="metric-label">Tempo de opera&ccedil;&atilde;o</div>
+              <strong id="historyOperationTime">00h 00min</strong>
+            </div>
+            <div class="card history-metric">
+              <div class="metric-label">&Aacute;rea percorrida</div>
+              <strong id="historyCoverage">0%</strong>
+            </div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="chart-label">N&iacute;vel de Oxig&ecirc;nio</div>
+            <div class="muted" style="font-size: 12px;">mg/L</div>
+            <div class="chart-wrap">
+              <div class="chart-note" id="oxygenChartNote">4.8 mg/L<br />10:30</div>
+              <svg viewBox="0 0 320 190" width="100%" height="190" role="img" aria-label="Gr&aacute;fico com varia&ccedil;&atilde;o do n&iacute;vel de oxig&ecirc;nio entre 00:00 e 24:00">
+                <defs>
+                  <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#87d8ff" stop-opacity="0.28" />
+                    <stop offset="100%" stop-color="#87d8ff" stop-opacity="0.02" />
+                  </linearGradient>
+                </defs>
+                <line x1="18" y1="20" x2="18" y2="150" stroke="#dfe6f2" />
+                <line x1="18" y1="150" x2="308" y2="150" stroke="#dfe6f2" />
+                <line x1="18" y1="52" x2="308" y2="52" stroke="#edf2f9" />
+                <line x1="18" y1="86" x2="308" y2="86" stroke="#edf2f9" />
+                <line x1="18" y1="118" x2="308" y2="118" stroke="#edf2f9" />
+                <path d="M18 102C42 110 58 131 82 126C106 120 113 103 138 95C164 87 176 114 201 118C225 122 240 125 264 121C284 118 295 108 308 94L308 150L18 150Z" fill="url(#chartFill)" />
+                <path d="M18 102C42 110 58 131 82 126C106 120 113 103 138 95C164 87 176 114 201 118C225 122 240 125 264 121C284 118 295 108 308 94" fill="none" stroke="#4ab5ff" stroke-width="3" stroke-linecap="round" />
+                <line x1="157" y1="22" x2="157" y2="150" stroke="#cedbf0" stroke-dasharray="3 5" />
+                <circle cx="18" cy="102" r="4.5" fill="#4ab5ff" />
+                <circle cx="82" cy="126" r="4.5" fill="#4ab5ff" />
+                <circle cx="138" cy="95" r="5.5" fill="#4ab5ff" />
+                <circle cx="201" cy="118" r="4.5" fill="#4ab5ff" />
+                <circle cx="264" cy="121" r="4.5" fill="#4ab5ff" />
+                <circle cx="308" cy="94" r="4.5" fill="#4ab5ff" />
+                <text x="9" y="24" fill="#8696b1" font-size="11">6</text>
+                <text x="9" y="56" fill="#8696b1" font-size="11">5</text>
+                <text x="9" y="90" fill="#8696b1" font-size="11">4</text>
+                <text x="9" y="122" fill="#8696b1" font-size="11">3</text>
+                <text x="18" y="172" fill="#5d6c86" font-size="11">00:00</text>
+                <text x="76" y="172" fill="#5d6c86" font-size="11">06:00</text>
+                <text x="135" y="172" fill="#5d6c86" font-size="11">12:00</text>
+                <text x="194" y="172" fill="#5d6c86" font-size="11">18:00</text>
+                <text x="280" y="172" fill="#5d6c86" font-size="11">24:00</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 12px;">
+            <div class="row-between">
+              <div class="chart-label">Eventos</div>
+              <button class="link-btn" type="button">Ver todos</button>
+            </div>
+
+            <div id="historyEvents"></div>
+          </div>
+        </section>
+
+        <nav class="navbar" id="navbar">
+          <button class="nav-btn active" data-screen="dashboard" type="button" onclick="showScreen('dashboard')">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.5V20h14V9.5" />
+            </svg>
+            <span>In&iacute;cio</span>
+          </button>
+          <button class="nav-btn" data-screen="mapa" type="button" onclick="showScreen('mapa')">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <path d="M3 6.5 8 4l8 3 5-2.5V18l-5 2-8-3-5 2.5z" />
+              <path d="M8 4v13" />
+              <path d="M16 7v13" />
+            </svg>
+            <span>Mapa</span>
+          </button>
+          <button class="nav-btn" data-screen="programar" type="button" onclick="showScreen('programar')">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <rect x="3" y="5" width="18" height="16" rx="3" />
+              <path d="M8 3v4" />
+              <path d="M16 3v4" />
+              <path d="M3 10h18" />
+            </svg>
+            <span>Programar</span>
+          </button>
+          <button class="nav-btn" data-screen="historico" type="button" onclick="showScreen('historico')">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <path d="M4 12a8 8 0 1 0 2.3-5.6" />
+              <path d="M4 4v5h5" />
+              <path d="M12 8v5l3 2" />
+            </svg>
+            <span>Hist&oacute;rico</span>
+          </button>
+          <button class="nav-btn" data-screen="alertas" type="button" onclick="showScreen('alertas')">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5" />
+              <path d="M9 17a3 3 0 0 0 6 0" />
+            </svg>
+            <span>Menu</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const navbar = document.getElementById("navbar");
+    const dayButtons = Array.from(document.querySelectorAll(".day-btn"));
+    const slider = document.getElementById("speedSlider");
+    const speedValue = document.getElementById("speedValue");
+    const markAllBtn = document.getElementById("markAllBtn");
+    const alertList = document.getElementById("alertList");
+    const dashboardBatteryValue = document.getElementById("dashboardBatteryValue");
+    const dashboardOxygenValue = document.getElementById("dashboardOxygenValue");
+    const dashboardStatusBadge = document.getElementById("dashboardStatusBadge");
+    const dashboardAlertBanner = document.getElementById("dashboardAlertBanner");
+    const dashboardRouteName = document.getElementById("dashboardRouteName");
+    const dashboardCoverageValue = document.getElementById("dashboardCoverageValue");
+    const dashboardAeratorState = document.getElementById("dashboardAeratorState");
+    const dashboardLastEvent = document.getElementById("dashboardLastEvent");
+    const dashboardEventFeed = document.getElementById("dashboardEventFeed");
+    const controlStatusBadge = document.getElementById("controlStatusBadge");
+    const operationToggleBtn = document.getElementById("operationToggleBtn");
+    const autoModeToggle = document.getElementById("autoModeToggle");
+    const soundToggle = document.getElementById("soundToggle");
+    const aeratorConnectToggle = document.getElementById("aeratorConnectToggle");
+    const aeratorActionBtn = document.getElementById("aeratorActionBtn");
+    const aeratorStateText = document.getElementById("aeratorStateText");
+    const aeratorMetaText = document.getElementById("aeratorMetaText");
+    const shutdownRobotBtn = document.getElementById("shutdownRobotBtn");
+    const scheduleToggle = document.getElementById("scheduleToggle");
+    const scheduleStartInput = document.getElementById("scheduleStartInput");
+    const scheduleEndInput = document.getElementById("scheduleEndInput");
+    const saveScheduleBtn = document.getElementById("saveScheduleBtn");
+    const programSummary = document.getElementById("programSummary");
+    const programScheduleNote = document.getElementById("programScheduleNote");
+    const startAlarmTime = document.getElementById("startAlarmTime");
+    const endAlarmTime = document.getElementById("endAlarmTime");
+    const startAlarmRow = document.getElementById("startAlarmRow");
+    const endAlarmRow = document.getElementById("endAlarmRow");
+    const startAlarmToggle = document.getElementById("startAlarmToggle");
+    const endAlarmToggle = document.getElementById("endAlarmToggle");
+    const solarModeToggle = document.getElementById("solarModeToggle");
+    const solarChargeBtn = document.getElementById("solarChargeBtn");
+    const solarStateText = document.getElementById("solarStateText");
+    const solarMetaText = document.getElementById("solarMetaText");
+    const dashboardSolarState = document.getElementById("dashboardSolarState");
+    const dashboardSolarActionBtn = document.getElementById("dashboardSolarActionBtn");
+    const dashboardSolarProgress = document.getElementById("dashboardSolarProgress");
+    const dashboardSolarMeta = document.getElementById("dashboardSolarMeta");
+    const directionButtons = Array.from(document.querySelectorAll("[data-direction]"));
+    const routeButtons = Array.from(document.querySelectorAll(".chip-btn[data-route]"));
+    const defineRouteBtn = document.getElementById("defineRouteBtn");
+    const startRouteBtn = document.getElementById("startRouteBtn");
+    const routeBasePath = document.getElementById("routeBasePath");
+    const routeProgressPath = document.getElementById("routeProgressPath");
+    const robotMarker = document.getElementById("robotMarker");
+    const mapStatusText = document.getElementById("mapStatusText");
+    const mapStatusDetail = document.getElementById("mapStatusDetail");
+    const mapPositionText = document.getElementById("mapPositionText");
+    const mapCoverageText = document.getElementById("mapCoverageText");
+    const mapAlertBanner = document.getElementById("mapAlertBanner");
+    const mapMiniStatus = document.getElementById("mapMiniStatus");
+    const mapBatteryValue = document.getElementById("mapBatteryValue");
+    const mapOxygenValue = document.getElementById("mapOxygenValue");
+    const mapAeratorValue = document.getElementById("mapAeratorValue");
+    const historyOperationTime = document.getElementById("historyOperationTime");
+    const historyCoverage = document.getElementById("historyCoverage");
+    const oxygenChartNote = document.getElementById("oxygenChartNote");
+    const historyEvents = document.getElementById("historyEvents");
+    const robotStatusBadges = Array.from(document.querySelectorAll("[data-role='robot-status-badge']"));
+    const statusTimes = Array.from(document.querySelectorAll(".statusbar > span:first-child"));
+    const dayLabels = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+    const STORAGE_KEYS = {
+      schedule: "flowtech_schedule_v1",
+      route: "flowtech_route_v1",
+      solar: "flowtech_solar_v1"
+    };
+
+    const routePresets = {
+      norte: {
+        name: "Rota Norte",
+        description: "Varredura linear do setor superior do a&ccedil;ude.",
+        points: [
+          { x: 16, y: 76 },
+          { x: 28, y: 68 },
+          { x: 40, y: 58 },
+          { x: 54, y: 50 },
+          { x: 66, y: 42 },
+          { x: 78, y: 34 },
+          { x: 88, y: 26 }
+        ]
+      },
+      circular: {
+        name: "Rota Circular",
+        description: "Cobertura ampla com retorno pela borda do lago.",
+        points: [
+          { x: 18, y: 76 },
+          { x: 28, y: 44 },
+          { x: 48, y: 24 },
+          { x: 72, y: 28 },
+          { x: 84, y: 52 },
+          { x: 72, y: 78 },
+          { x: 46, y: 82 },
+          { x: 24, y: 70 }
+        ]
+      }
+    };
+
+    const state = {
+      selectedRoute: "norte",
+      battery: 100,
+      oxygen: 4.8,
+      speed: 70,
+      autoMode: true,
+      soundAlerts: false,
+      aeratorConnected: true,
+      aeratorManual: false,
+      aeratorOn: false,
+      isRunning: false,
+      isPaused: false,
+      progress: 0,
+      coverage: 0,
+      operationSeconds: 0,
+      lowBattery: false,
+      lowBatteryEventLogged: false,
+      alertsRead: false,
+      events: [],
+      alerts: [],
+      eventId: 0,
+      clock: new Date(),
+      schedule: {
+        enabled: true,
+        start: "17:30",
+        end: "20:30",
+        startEnabled: true,
+        endEnabled: true,
+        days: ["Seg", "Ter", "Qua", "Qui", "Sex"],
+        lastAutoStartKey: "",
+        autoTriggered: false
+      },
+      scheduleEntries: [],
+      selectedScheduleId: null,
+      nextScheduleId: 1,
+      solar: {
+        enabled: true,
+        charging: false
+      },
+      currentScreen: "login"
+    };
+
+    function readStorage(key) {
+      try {
+        const value = window.localStorage.getItem(key);
+        return value ? JSON.parse(value) : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function writeStorage(key, value) {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(value));
+      } catch (error) {
+        // Ignore storage errors to keep the app functional offline.
+      }
+    }
+
+    function createScheduleEntry(overrides = {}) {
+      const entry = {
+        id: state.nextScheduleId++,
+        start: "17:30",
+        end: "20:30",
+        startEnabled: true,
+        endEnabled: true,
+        days: ["Seg", "Ter", "Qua", "Qui", "Sex"],
+        lastAutoStartKey: "",
+        autoTriggered: false,
+        ...overrides
+      };
+
+      return entry;
+    }
+
+    function getSelectedScheduleEntry() {
+      return state.scheduleEntries.find((entry) => entry.id === state.selectedScheduleId) || state.scheduleEntries[0] || null;
+    }
+
+    function applyEntryToDraft(entry) {
+      if (!entry) {
+        return;
+      }
+
+      state.schedule.start = entry.start;
+      state.schedule.end = entry.end;
+      state.schedule.startEnabled = entry.startEnabled;
+      state.schedule.endEnabled = entry.endEnabled;
+      state.schedule.days = [...entry.days];
+    }
+
+    function syncDraftToSelectedEntry() {
+      const entry = getSelectedScheduleEntry();
+
+      if (!entry) {
+        return null;
+      }
+
+      entry.start = state.schedule.start;
+      entry.end = state.schedule.end;
+      entry.startEnabled = state.schedule.startEnabled;
+      entry.endEnabled = state.schedule.endEnabled;
+      entry.days = [...state.schedule.days];
+
+      return entry;
+    }
+
+    function loadPersistedState() {
+      const savedSchedule = readStorage(STORAGE_KEYS.schedule);
+      const savedRoute = readStorage(STORAGE_KEYS.route);
+
+      if (savedSchedule) {
+        state.schedule.enabled = typeof savedSchedule.enabled === "boolean" ? savedSchedule.enabled : state.schedule.enabled;
+
+        if (Array.isArray(savedSchedule.entries) && savedSchedule.entries.length) {
+          const allEntries = savedSchedule.entries.map((entry, index) => ({
+            id: typeof entry.id === "number" ? entry.id : index + 1,
+            start: typeof entry.start === "string" ? entry.start : "17:30",
+            end: typeof entry.end === "string" ? entry.end : "20:30",
+            startEnabled: typeof entry.startEnabled === "boolean" ? entry.startEnabled : true,
+            endEnabled: typeof entry.endEnabled === "boolean" ? entry.endEnabled : true,
+            days: Array.isArray(entry.days) && entry.days.length ? entry.days : ["Seg", "Ter", "Qua", "Qui", "Sex"],
+            lastAutoStartKey: "",
+            autoTriggered: false
+          }));
+          const preferredId = typeof savedSchedule.selectedScheduleId === "number" ? savedSchedule.selectedScheduleId : allEntries[0].id;
+          const selectedEntry = allEntries.find((entry) => entry.id === preferredId) || allEntries[0];
+          state.scheduleEntries = [selectedEntry];
+          state.selectedScheduleId = selectedEntry.id;
+          state.nextScheduleId = selectedEntry.id + 1;
+        } else {
+          state.schedule.start = typeof savedSchedule.start === "string" ? savedSchedule.start : state.schedule.start;
+          state.schedule.end = typeof savedSchedule.end === "string" ? savedSchedule.end : state.schedule.end;
+          state.schedule.startEnabled = typeof savedSchedule.startEnabled === "boolean" ? savedSchedule.startEnabled : state.schedule.startEnabled;
+          state.schedule.endEnabled = typeof savedSchedule.endEnabled === "boolean" ? savedSchedule.endEnabled : state.schedule.endEnabled;
+          state.schedule.days = Array.isArray(savedSchedule.days) && savedSchedule.days.length ? savedSchedule.days : state.schedule.days;
+          const migratedEntry = createScheduleEntry({
+            start: state.schedule.start,
+            end: state.schedule.end,
+            startEnabled: state.schedule.startEnabled,
+            endEnabled: state.schedule.endEnabled,
+            days: [...state.schedule.days]
+          });
+          state.scheduleEntries = [migratedEntry];
+          state.selectedScheduleId = migratedEntry.id;
+        }
+      }
+
+      if (!state.scheduleEntries.length) {
+        const defaultEntry = createScheduleEntry({
+          start: state.schedule.start,
+          end: state.schedule.end,
+          startEnabled: state.schedule.startEnabled,
+          endEnabled: state.schedule.endEnabled,
+          days: [...state.schedule.days]
+        });
+        state.scheduleEntries = [defaultEntry];
+        state.selectedScheduleId = defaultEntry.id;
+      }
+
+      applyEntryToDraft(getSelectedScheduleEntry());
+
+      if (savedRoute && typeof savedRoute.selectedRoute === "string" && routePresets[savedRoute.selectedRoute]) {
+        state.selectedRoute = savedRoute.selectedRoute;
+      }
+
+      const savedSolar = readStorage(STORAGE_KEYS.solar);
+
+      if (savedSolar) {
+        state.solar.enabled = typeof savedSolar.enabled === "boolean" ? savedSolar.enabled : state.solar.enabled;
+      }
+    }
+
+    function persistSchedule() {
+      const selectedEntry = syncDraftToSelectedEntry() || getSelectedScheduleEntry();
+
+      writeStorage(STORAGE_KEYS.schedule, {
+        enabled: state.schedule.enabled,
+        entries: selectedEntry ? [{
+          id: selectedEntry.id,
+          start: selectedEntry.start,
+          end: selectedEntry.end,
+          startEnabled: selectedEntry.startEnabled,
+          endEnabled: selectedEntry.endEnabled,
+          days: selectedEntry.days
+        }] : [],
+        selectedScheduleId: state.selectedScheduleId
+      });
+    }
+
+    function persistRoute() {
+      writeStorage(STORAGE_KEYS.route, {
+        selectedRoute: state.selectedRoute
+      });
+    }
+
+    function persistSolar() {
+      writeStorage(STORAGE_KEYS.solar, {
+        enabled: state.solar.enabled
+      });
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function setToggleState(button, isOn) {
+      if (button) {
+        button.classList.toggle("on", isOn);
+      }
+    }
+
+    function formatClock(date) {
+      return date.toLocaleTimeString("pt-BR", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function formatDuration(totalSeconds) {
+      const safeSeconds = Math.max(0, Math.floor(totalSeconds));
+      const hours = String(Math.floor(safeSeconds / 3600)).padStart(2, "0");
+      const minutes = String(Math.floor((safeSeconds % 3600) / 60)).padStart(2, "0");
+      return `${hours}h ${minutes}min`;
+    }
+
+    function parseTimeToMinutes(value) {
+      const [hours, minutes] = value.split(":").map(Number);
+      return (hours * 60) + minutes;
+    }
+
+    function getTodayLabel(date) {
+      return dayLabels[date.getDay()];
+    }
+
+    function formatSelectedDays(days) {
+      if (days.length === 7) {
+        return "todos os dias";
+      }
+
+      if (!days.length) {
+        return "nenhum dia selecionado";
+      }
+
+      return days.join(", ");
+    }
+
+    function buildPolyline(points) {
+      return points.map((point) => `${point.x},${point.y}`).join(" ");
+    }
+
+    function getSolarLabel() {
+      if (!state.solar.enabled) {
+        return "Desativada";
+      }
+
+      if (state.solar.charging) {
+        return "Recarregando";
+      }
+
+      return "Pronta";
+    }
+
+    function syncSolarCharging(nextCharging, logChange = false) {
+      const shouldCharge = state.solar.enabled && nextCharging && state.battery < 100;
+
+      if (state.solar.charging === shouldCharge) {
+        return;
+      }
+
+      state.solar.charging = shouldCharge;
+
+      if (logChange) {
+        addEvent(
+          state.solar.charging ? "Recarga solar iniciada" : "Recarga solar encerrada",
+          state.solar.charging
+            ? "A placa solar est&aacute; aumentando a porcentagem da bateria."
+            : "A recarga solar foi interrompida ou a bateria atingiu carga suficiente.",
+          state.solar.charging ? "green" : "blue"
+        );
+      }
+    }
+
+    function getRouteProgressData(routeKey, progress) {
+      const points = routePresets[routeKey].points;
+      const clampedProgress = clamp(progress, 0, 1);
+
+      if (points.length === 1) {
+        return {
+          position: points[0],
+          trailPoints: points,
+          coverage: Math.round(clampedProgress * 100)
+        };
+      }
+
+      let totalLength = 0;
+      const segments = [];
+
+      for (let index = 1; index < points.length; index += 1) {
+        const start = points[index - 1];
+        const end = points[index];
+        const length = Math.hypot(end.x - start.x, end.y - start.y);
+        segments.push({ start, end, length });
+        totalLength += length;
+      }
+
+      let targetLength = totalLength * clampedProgress;
+      const trailPoints = [points[0]];
+
+      for (const segment of segments) {
+        if (targetLength > segment.length) {
+          trailPoints.push(segment.end);
+          targetLength -= segment.length;
+          continue;
+        }
+
+        const ratio = segment.length === 0 ? 0 : targetLength / segment.length;
+        const position = {
+          x: segment.start.x + (segment.end.x - segment.start.x) * ratio,
+          y: segment.start.y + (segment.end.y - segment.start.y) * ratio
+        };
+
+        trailPoints.push(position);
+
+        return {
+          position,
+          trailPoints,
+          coverage: Math.round(clampedProgress * 100)
+        };
+      }
+
+      return {
+        position: points[points.length - 1],
+        trailPoints: points,
+        coverage: Math.round(clampedProgress * 100)
+      };
+    }
+
+    function getRobotStatus() {
+      if (state.isRunning && !state.isPaused) {
+        return { text: "Em opera&ccedil;&atilde;o", className: "" };
+      }
+
+      if (state.isPaused) {
+        return { text: "Pausado", className: "paused" };
+      }
+
+      return { text: "Pronto", className: "idle" };
+    }
+
+    function getAeratorLabel() {
+      if (!state.aeratorConnected) {
+        return "Desconectado";
+      }
+
+      if (state.aeratorOn) {
+        return state.autoMode ? "Ligado auto" : "Ligado manual";
+      }
+
+      return state.autoMode ? "Conectado" : "Manual desligado";
+    }
+
+    function describeZone(point) {
+      const horizontal = point.x < 34 ? "Oeste" : point.x < 67 ? "Centro" : "Leste";
+      const vertical = point.y < 34 ? "Norte" : point.y < 67 ? "Central" : "Sul";
+      return `${vertical} ${horizontal}`;
+    }
+
+    function addEvent(title, subtitle, type = "blue", options = {}) {
+      const entry = {
+        id: ++state.eventId,
+        title,
+        subtitle,
+        type,
+        time: formatClock(state.clock)
+      };
+
+      state.events.unshift(entry);
+      state.events = state.events.slice(0, 12);
+
+      if (options.alert) {
+        state.alerts.unshift({
+          ...entry,
+          type: options.alertType || type
+        });
+        state.alerts = state.alerts.slice(0, 8);
+        state.alertsRead = false;
+      }
+    }
+
+    function syncSpeedUI() {
+      if (!slider || !speedValue) {
+        return;
+      }
+
+      slider.value = String(state.speed);
+      speedValue.textContent = `${state.speed}%`;
+      slider.style.background = `linear-gradient(90deg, var(--blue) ${state.speed}%, #c8d5ef ${state.speed}%)`;
+    }
+
+    function syncAeratorState(logChange = false) {
+      const nextAeratorState = state.aeratorConnected && (state.autoMode ? state.isRunning && !state.isPaused : state.aeratorManual);
+
+      if (nextAeratorState === state.aeratorOn) {
+        return;
+      }
+
+      state.aeratorOn = nextAeratorState;
+
+      if (logChange) {
+        addEvent(
+          state.aeratorOn ? "Aerador acionado" : "Aerador em espera",
+          !state.aeratorConnected
+            ? "Conex&atilde;o do aerador desativada pelo operador."
+            : state.autoMode
+              ? (state.aeratorOn ? "Ligado automaticamente com o rob&ocirc; ativo." : "Desligado ao parar a opera&ccedil;&atilde;o.")
+              : (state.aeratorOn ? "Ligado manualmente no painel." : "Controle manual desligado."),
+          state.aeratorOn ? "green" : "blue"
+        );
+      }
+    }
+
+    function setRoute(routeKey, announce = false) {
+      if (!routePresets[routeKey]) {
+        return;
+      }
+
+      if (state.isRunning && !state.isPaused) {
+        addEvent("Rota em andamento", "Pause a simula&ccedil;&atilde;o antes de redefinir o trajeto.", "yellow");
+        renderAll();
+        return;
+      }
+
+      state.selectedRoute = routeKey;
+      state.progress = 0;
+      state.coverage = 0;
+      state.lowBattery = state.battery <= 20;
+      state.lowBatteryEventLogged = state.lowBattery;
+
+      if (announce) {
+        addEvent("Rota definida", `${routePresets[routeKey].name} pronta para iniciar.`, "blue");
+      }
+
+      persistRoute();
+      renderAll();
+    }
+
+    function startRoute(source = "manual", scheduleEntry = null) {
+      if (state.battery <= 0) {
+        addEvent("Bateria esgotada", "Recarregue o sistema para iniciar uma nova rota.", "red", { alert: true });
+        renderAll();
+        return;
+      }
+
+      const resuming = state.isPaused;
+
+      if (!resuming) {
+        state.progress = 0;
+        state.coverage = 0;
+        state.operationSeconds = 0;
+        state.lowBatteryEventLogged = false;
+      }
+
+      state.isRunning = true;
+      state.isPaused = false;
+      state.scheduleEntries.forEach((entry) => {
+        entry.autoTriggered = source === "auto" && scheduleEntry ? entry.id === scheduleEntry.id : false;
+      });
+      syncAeratorState(true);
+
+      if (resuming) {
+        addEvent("Rota retomada", `${routePresets[state.selectedRoute].name} voltou a avan&ccedil;ar no mapa.`, "blue");
+      } else if (source === "auto") {
+        addEvent("In&iacute;cio programado", `${routePresets[state.selectedRoute].name} iniciada automaticamente &agrave;s ${scheduleEntry ? scheduleEntry.start : state.schedule.start}.`, "blue");
+        addEvent("Rob&ocirc; em opera&ccedil;&atilde;o", "Programa&ccedil;&atilde;o autom&aacute;tica executada com sucesso.", "green");
+      } else {
+        addEvent("In&iacute;cio da rota", `${routePresets[state.selectedRoute].name} iniciada pelo operador.`, "blue");
+        addEvent("Rob&ocirc; em opera&ccedil;&atilde;o", "Movimento em tempo real ativo no mapa.", "green");
+      }
+
+      if (source === "manual") {
+        showScreen("mapa");
+      }
+
+      renderAll();
+    }
+
+    function pauseRoute() {
+      if (!state.isRunning || state.isPaused) {
+        return;
+      }
+
+      state.isPaused = true;
+      syncAeratorState(true);
+      addEvent("Opera&ccedil;&atilde;o pausada", "O rob&ocirc; manteve a &uacute;ltima posi&ccedil;&atilde;o da rota.", "yellow");
+      renderAll();
+    }
+
+    function shutdownOperation(title = "Fim da opera&ccedil;&atilde;o", subtitle = "Simula&ccedil;&atilde;o encerrada pelo operador.", type = "green", alert = false) {
+      const hadActivity = state.isRunning || state.isPaused || state.progress > 0;
+
+      state.isRunning = false;
+      state.isPaused = false;
+      state.scheduleEntries.forEach((entry) => {
+        entry.autoTriggered = false;
+      });
+      syncSolarCharging(state.solar.charging && state.battery < 100, false);
+      syncAeratorState(true);
+
+      if (hadActivity) {
+        addEvent(title, subtitle, type, { alert });
+      }
+
+      renderAll();
+    }
+
+    function nudgeRobot(direction) {
+      const labels = {
+        up: "para cima",
+        left: "para a esquerda",
+        right: "para a direita",
+        down: "para baixo"
+      };
+
+      addEvent("Comando manual", `Dire&ccedil;&atilde;o ${labels[direction]} enviada ao rob&ocirc;.`, "blue");
+      showScreen("mapa");
+      renderAll();
+    }
+
+    function checkSchedule() {
+      const now = state.clock;
+      const currentDay = getTodayLabel(now);
+      const nowMinutes = (now.getHours() * 60) + now.getMinutes();
+      let handled = false;
+      const entry = getSelectedScheduleEntry();
+
+      if (!entry) {
+        return;
+      }
+
+      const scheduleActiveToday = entry.days.includes(currentDay);
+      const startMinutes = parseTimeToMinutes(entry.start);
+      const endMinutes = parseTimeToMinutes(entry.end);
+      const validRange = entry.startEnabled && entry.endEnabled ? startMinutes < endMinutes : true;
+      const startWindowLimit = entry.endEnabled ? endMinutes : (24 * 60);
+      const startWindowActive = state.schedule.enabled && entry.startEnabled && scheduleActiveToday && validRange && nowMinutes >= startMinutes && nowMinutes < startWindowLimit;
+      const endWindowReached = state.schedule.enabled && entry.endEnabled && scheduleActiveToday && validRange && nowMinutes >= endMinutes;
+      const scheduleSlotKey = `${now.toDateString()}-${entry.start}-${entry.end}-${currentDay}-${entry.id}`;
+
+      if (!handled && startWindowActive && !state.isRunning && !state.isPaused && entry.lastAutoStartKey !== scheduleSlotKey) {
+        entry.lastAutoStartKey = scheduleSlotKey;
+        startRoute("auto", entry);
+        handled = true;
+      }
+
+      if (!handled && endWindowReached && entry.autoTriggered && (state.isRunning || state.isPaused)) {
+        shutdownOperation(
+          "Fim da opera&ccedil;&atilde;o",
+          `Janela programada encerrada &agrave;s ${entry.end}.`,
+          "green",
+          false
+        );
+        entry.autoTriggered = false;
+        handled = true;
+      }
+
+      if (!scheduleActiveToday || nowMinutes < startMinutes) {
+        entry.autoTriggered = false;
+      }
+    }
+
+    function updateSimulation() {
+      state.clock = new Date();
+      state.lowBattery = state.battery <= 20;
+      checkSchedule();
+
+      if (state.isRunning && !state.isPaused) {
+        const speedFactor = clamp(state.speed / 100, 0.35, 1);
+
+        state.progress = clamp(state.progress + (0.0036 * speedFactor), 0, 1);
+        state.coverage = Math.round(state.progress * 100);
+        state.operationSeconds += 0.25;
+        state.battery = Math.max(0, state.battery - (0.11 + speedFactor * 0.13));
+
+        if (state.battery <= 20 && !state.lowBatteryEventLogged) {
+          state.lowBattery = true;
+          state.lowBatteryEventLogged = true;
+          addEvent("Bateria em 20%", `${Math.round(state.battery)}% restante. Precisa recarregar pela placa solar.`, "red", { alert: true });
+
+          if (state.autoMode) {
+            state.speed = Math.max(35, state.speed - 25);
+            syncSpeedUI();
+            addEvent("Velocidade reduzida", "Modo inteligente preservando energia automaticamente.", "yellow");
+          }
+        }
+
+        if (state.progress >= 1) {
+          state.progress = 1;
+          state.coverage = 100;
+          state.isRunning = false;
+          state.isPaused = false;
+          state.scheduleEntries.forEach((entry) => {
+            entry.autoTriggered = false;
+          });
+          syncAeratorState(true);
+          addEvent("Fim da opera&ccedil;&atilde;o", "Rota conclu&iacute;da com sucesso.", "green");
+        }
+
+        if (state.battery <= 0) {
+          state.battery = 0;
+          state.isRunning = false;
+          state.isPaused = false;
+          state.scheduleEntries.forEach((entry) => {
+            entry.autoTriggered = false;
+          });
+          syncAeratorState(true);
+          addEvent("Fim da opera&ccedil;&atilde;o", "Rob&ocirc; parado por bateria esgotada.", "red", { alert: true });
+        }
+      }
+
+      if (state.solar.charging) {
+        const solarBoost = state.isRunning && !state.isPaused ? 0.18 : 0.32;
+        state.battery = Math.min(100, state.battery + solarBoost);
+
+        if (state.battery >= 100) {
+          state.battery = 100;
+          syncSolarCharging(false, true);
+          addEvent("Bateria recarregada", "A bateria atingiu 100% com apoio da placa solar.", "green");
+        }
+      }
+
+      if (state.battery > 24) {
+        state.lowBatteryEventLogged = false;
+      }
+
+      if (state.aeratorOn) {
+        state.oxygen = Math.min(7.8, state.oxygen + (state.isRunning && !state.isPaused ? 0.03 : 0.012));
+      } else {
+        state.oxygen = Math.max(3.8, state.oxygen - (state.isRunning ? 0.012 : 0.005));
+      }
+
+      state.lowBattery = state.battery <= 20;
+
+      renderAll();
+    }
+
+    function renderStatusBarBattery() {
+      const batteryValue = Math.round(state.battery);
+      const batteryColor = batteryValue <= 20 ? "var(--red)" : batteryValue <= 40 ? "var(--yellow)" : "currentColor";
+
+      document.querySelectorAll(".battery-level").forEach((level) => {
+        level.style.width = `${Math.max(6, batteryValue)}%`;
+        level.style.background = batteryColor;
+      });
+    }
+
+    function renderStatus() {
+      const status = getRobotStatus();
+
+      robotStatusBadges.forEach((badge) => {
+        badge.innerHTML = status.text;
+        badge.classList.remove("idle", "paused", "alert");
+
+        if (status.className) {
+          badge.classList.add(status.className);
+        }
+      });
+
+      if (dashboardStatusBadge) {
+        dashboardStatusBadge.className = `badge ${status.className || ""}`.trim();
+        dashboardStatusBadge.innerHTML = status.text;
+      }
+
+      if (controlStatusBadge) {
+        controlStatusBadge.className = `badge ${status.className || ""}`.trim();
+        controlStatusBadge.innerHTML = status.text;
+      }
+
+      if (mapMiniStatus) {
+        mapMiniStatus.innerHTML = status.text;
+      }
+
+      if (mapStatusText) {
+        mapStatusText.innerHTML = status.text;
+      }
+
+      if (mapStatusDetail) {
+        mapStatusDetail.innerHTML = state.isRunning && !state.isPaused
+          ? `${routePresets[state.selectedRoute].name} em execu&ccedil;&atilde;o com monitoramento de bateria e oxig&ecirc;nio.`
+          : state.isPaused
+            ? "Rota pausada. Retome pelo bot&atilde;o de opera&ccedil;&atilde;o ou pelo mapa."
+            : "Selecione uma rota e clique em Come&ccedil;ar rota para iniciar a simula&ccedil;&atilde;o.";
+      }
+    }
+
+    function renderDashboard() {
+      if (dashboardBatteryValue) {
+        dashboardBatteryValue.textContent = String(Math.round(state.battery));
+      }
+
+      if (dashboardOxygenValue) {
+        dashboardOxygenValue.textContent = state.oxygen.toFixed(1);
+      }
+
+      if (dashboardRouteName) {
+        dashboardRouteName.innerHTML = routePresets[state.selectedRoute].name;
+      }
+
+      if (dashboardCoverageValue) {
+        dashboardCoverageValue.textContent = `${state.coverage}%`;
+      }
+
+      if (dashboardAeratorState) {
+        dashboardAeratorState.innerHTML = getAeratorLabel();
+      }
+
+      if (dashboardSolarState) {
+        dashboardSolarState.innerHTML = getSolarLabel();
+      }
+
+      if (dashboardEventFeed) {
+        dashboardEventFeed.innerHTML = state.events.slice(0, 3).map((event) => `
+          <div class="feed-item ${event.type}">
+            <span class="feed-dot"></span>
+            <div class="feed-copy">
+              <strong>${event.title}</strong>
+              <span>${event.subtitle}</span>
+            </div>
+            <span class="feed-time">${event.time}</span>
+          </div>
+        `).join("");
+      }
+
+      const bannerBody = dashboardAlertBanner ? dashboardAlertBanner.querySelector("span") : null;
+
+      if (dashboardAlertBanner) {
+        dashboardAlertBanner.classList.toggle("is-hidden", !state.lowBattery);
+      }
+
+      if (bannerBody && state.lowBattery) {
+        bannerBody.innerHTML = `${Math.round(state.battery)}% restante. Precisa recarregar pela placa solar para continuar com seguran&ccedil;a.`;
+      }
+
+      if (dashboardSolarProgress) {
+        dashboardSolarProgress.style.width = `${Math.round(state.battery)}%`;
+      }
+
+      if (dashboardSolarMeta) {
+        dashboardSolarMeta.innerHTML = state.solar.charging
+          ? `Placa solar carregando agora. Bateria em ${Math.round(state.battery)}%.`
+          : state.solar.enabled
+            ? "A placa solar est&aacute; pronta para iniciar a recarga quando voc&ecirc; quiser."
+            : "A placa solar est&aacute; desativada no painel de controle.";
+      }
+
+      if (dashboardSolarActionBtn) {
+        dashboardSolarActionBtn.disabled = !state.solar.enabled || state.battery >= 100;
+        dashboardSolarActionBtn.textContent = state.solar.charging ? "Parar recarga" : "Iniciar recarga";
+      }
+    }
+
+    function renderMap() {
+      const routeData = getRouteProgressData(state.selectedRoute, state.progress);
+      const trail = routeData.trailPoints.length > 1 ? routeData.trailPoints : [routeData.position, routeData.position];
+
+      state.coverage = routeData.coverage;
+
+      if (routeBasePath) {
+        routeBasePath.setAttribute("points", buildPolyline(routePresets[state.selectedRoute].points));
+      }
+
+      if (routeProgressPath) {
+        routeProgressPath.setAttribute("points", buildPolyline(trail));
+      }
+
+      if (robotMarker) {
+        robotMarker.style.left = `${routeData.position.x}%`;
+        robotMarker.style.top = `${routeData.position.y}%`;
+        robotMarker.classList.toggle("pulse", state.isRunning && !state.isPaused);
+      }
+
+      if (mapPositionText) {
+        mapPositionText.innerHTML = describeZone(routeData.position);
+      }
+
+      if (mapCoverageText) {
+        mapCoverageText.innerHTML = `Trajeto percorrido: ${state.coverage}%`;
+      }
+
+      if (mapBatteryValue) {
+        mapBatteryValue.innerHTML = `${Math.round(state.battery)}%`;
+      }
+
+      if (mapOxygenValue) {
+        mapOxygenValue.innerHTML = `${state.oxygen.toFixed(1)} mg/L`;
+      }
+
+      if (mapAeratorValue) {
+        mapAeratorValue.innerHTML = getAeratorLabel();
+      }
+
+      if (mapAlertBanner) {
+        mapAlertBanner.classList.toggle("is-hidden", !state.lowBattery);
+      }
+
+      const mapAlertCopy = mapAlertBanner ? mapAlertBanner.querySelector("span") : null;
+
+      if (mapAlertCopy && state.lowBattery) {
+        mapAlertCopy.innerHTML = `${Math.round(state.battery)}% restante. Precisa recarregar pela placa solar para seguir operando.`;
+      }
+
+      routeButtons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.route === state.selectedRoute);
+      });
+
+      if (startRouteBtn) {
+        startRouteBtn.innerHTML = state.isRunning && !state.isPaused
+          ? "Pausar rota"
+          : state.isPaused
+            ? "Retomar rota"
+            : "Come&ccedil;ar rota";
+      }
+    }
+
+    function renderControl() {
+      setToggleState(autoModeToggle, state.autoMode);
+      setToggleState(soundToggle, state.soundAlerts);
+      setToggleState(aeratorConnectToggle, state.aeratorConnected);
+      setToggleState(solarModeToggle, state.solar.enabled);
+
+      if (operationToggleBtn) {
+        operationToggleBtn.innerHTML = state.isRunning && !state.isPaused ? "&#10074;&#10074;" : "&#9658;";
+      }
+
+      if (aeratorStateText) {
+        aeratorStateText.innerHTML = state.aeratorOn
+          ? (state.autoMode ? "Aerador ativo automaticamente" : "Aerador ligado manualmente")
+          : (state.aeratorConnected ? "Aguardando automa&ccedil;&atilde;o" : "Aerador desconectado");
+      }
+
+      if (aeratorMetaText) {
+        aeratorMetaText.innerHTML = !state.aeratorConnected
+          ? "Conecte o aerador para permitir controle e aumento de oxig&ecirc;nio."
+          : state.autoMode
+            ? "Com o modo autom&aacute;tico ativo, o aerador acompanha o estado do rob&ocirc;."
+            : "Controle manual liberado para ligar ou desligar o aerador.";
+      }
+
+      if (aeratorActionBtn) {
+        aeratorActionBtn.disabled = !state.aeratorConnected || state.autoMode;
+        aeratorActionBtn.innerHTML = state.aeratorManual ? "Desligar manual" : "Ligar manual";
+      }
+
+      if (solarStateText) {
+        solarStateText.innerHTML = state.solar.charging
+          ? "Placa solar recarregando a bateria"
+          : state.solar.enabled
+            ? "Placa pronta para recarregar"
+            : "Placa solar desativada";
+      }
+
+      if (solarMetaText) {
+        solarMetaText.innerHTML = state.solar.charging
+          ? `Bateria subindo para ${Math.round(state.battery)}% com apoio solar.`
+          : state.lowBattery
+            ? "A bateria chegou a 20%. Toque em Recarregar para elevar a porcentagem."
+            : "Use a placa solar sempre que quiser aumentar a porcentagem da bateria.";
+      }
+
+      if (solarChargeBtn) {
+        solarChargeBtn.disabled = !state.solar.enabled || state.battery >= 100;
+        solarChargeBtn.innerHTML = state.solar.charging ? "Parar recarga" : "Recarregar";
+      }
+    }
+
+    function renderProgram() {
+      const selectedEntry = getSelectedScheduleEntry();
+
+      setToggleState(scheduleToggle, state.schedule.enabled);
+
+      if (scheduleStartInput && document.activeElement !== scheduleStartInput) {
+        scheduleStartInput.value = state.schedule.start;
+      }
+
+      if (scheduleEndInput && document.activeElement !== scheduleEndInput) {
+        scheduleEndInput.value = state.schedule.end;
+      }
+
+      if (scheduleStartInput) {
+        scheduleStartInput.disabled = !state.schedule.enabled || !state.schedule.startEnabled;
+      }
+
+      if (scheduleEndInput) {
+        scheduleEndInput.disabled = !state.schedule.enabled || !state.schedule.endEnabled;
+      }
+
+      dayButtons.forEach((button) => {
+        button.classList.toggle("active", state.schedule.days.includes(button.dataset.day));
+      });
+
+      if (programSummary) {
+        programSummary.textContent = `${state.schedule.startEnabled ? state.schedule.start : "--:--"} - ${state.schedule.endEnabled ? state.schedule.end : "--:--"}`;
+      }
+
+      if (programScheduleNote) {
+        programScheduleNote.innerHTML = state.schedule.enabled
+          ? `Editando ${selectedEntry ? `o hor&aacute;rio ${selectedEntry.startEnabled ? selectedEntry.start : "--:--"} - ${selectedEntry.endEnabled ? selectedEntry.end : "--:--"}` : "um hor&aacute;rio"} em ${formatSelectedDays(state.schedule.days)}.`
+          : "Programa&ccedil;&atilde;o autom&aacute;tica desativada. O rob&ocirc; s&oacute; operar&aacute; quando iniciado manualmente.";
+      }
+
+      if (startAlarmTime) {
+        startAlarmTime.textContent = state.schedule.start;
+      }
+
+      if (endAlarmTime) {
+        endAlarmTime.textContent = state.schedule.end;
+      }
+
+      if (startAlarmRow) {
+        startAlarmRow.classList.toggle("active", state.schedule.enabled && state.schedule.startEnabled);
+        startAlarmRow.disabled = !state.schedule.enabled;
+      }
+
+      if (endAlarmRow) {
+        endAlarmRow.classList.toggle("active", state.schedule.enabled && state.schedule.endEnabled);
+        endAlarmRow.disabled = !state.schedule.enabled;
+      }
+
+      if (startAlarmToggle) {
+        startAlarmToggle.setAttribute("data-active", String(state.schedule.enabled && state.schedule.startEnabled));
+      }
+
+      if (endAlarmToggle) {
+        endAlarmToggle.setAttribute("data-active", String(state.schedule.enabled && state.schedule.endEnabled));
+      }
+    }
+
+    function renderAlerts() {
+      const iconMap = {
+        red: "&#128267;",
+        yellow: "&#9888;",
+        blue: "i",
+        green: "&#10003;"
+      };
+
+      if (!alertList) {
+        return;
+      }
+
+      if (!state.alerts.length) {
+        alertList.innerHTML = `
+          <div class="card">
+            <div class="panel-title" style="font-size: 15px;">Sem alertas ativos</div>
+            <div class="panel-subtitle">Os eventos cr&iacute;ticos ser&atilde;o registrados aqui automaticamente durante a simula&ccedil;&atilde;o.</div>
+          </div>
+        `;
+      } else {
+        alertList.innerHTML = state.alerts.map((alert) => `
+          <article class="alert-card ${alert.type}" style="opacity: ${state.alertsRead ? 0.72 : 1};">
+            <div class="alert-icon">${iconMap[alert.type] || "i"}</div>
+            <div>
+              <div class="alert-title">${alert.title}</div>
+              <div class="alert-sub">${alert.subtitle}</div>
+            </div>
+            <div class="alert-time">${alert.time}</div>
+          </article>
+        `).join("");
+      }
+
+      if (markAllBtn) {
+        markAllBtn.textContent = state.alertsRead ? "Todas lidas" : "Marcar todas como lidas";
+      }
+    }
+
+    function renderHistory() {
+      if (historyOperationTime) {
+        historyOperationTime.textContent = formatDuration(state.operationSeconds);
+      }
+
+      if (historyCoverage) {
+        historyCoverage.textContent = `${state.coverage}%`;
+      }
+
+      if (oxygenChartNote) {
+        oxygenChartNote.innerHTML = `${state.oxygen.toFixed(1)} mg/L<br />${formatClock(state.clock)}`;
+      }
+
+      if (historyEvents) {
+        historyEvents.innerHTML = state.events.slice(0, 5).map((event, index) => `
+          <div class="event-row" style="${index === state.events.slice(0, 5).length - 1 ? "padding-bottom: 0;" : ""}">
+            <span class="event-dot ${event.type === "green" ? "green" : "blue"}" style="border-color: ${
+              event.type === "red" ? "var(--red)" : event.type === "yellow" ? "var(--yellow)" : event.type === "green" ? "var(--green)" : "var(--blue)"
+            };"></span>
+            <span class="muted">${event.time}</span>
+            <span>${event.title}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderTime() {
+      const currentTime = formatClock(state.clock);
+      statusTimes.forEach((item) => {
+        item.textContent = currentTime;
+      });
+    }
+
+    function renderAll() {
+      renderTime();
+      renderStatusBarBattery();
+      renderStatus();
+      renderDashboard();
+      renderMap();
+      renderControl();
+      renderProgram();
+      renderAlerts();
+      renderHistory();
+    }
+
+    function showScreen(name) {
+      state.currentScreen = name;
+
+      document.querySelectorAll(".screen").forEach((screen) => {
+        screen.classList.remove("active");
+      });
+
+      const current = document.getElementById(`screen-${name}`);
+
+      if (current) {
+        current.classList.add("active");
+      }
+
+      const hideNavbar = name === "login" || name === "controle";
+      navbar.classList.toggle("hide", hideNavbar);
+
+      document.querySelectorAll(".nav-btn").forEach((button) => {
+        button.classList.toggle("active", button.dataset.screen === name);
+      });
+    }
+
+    dayButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const day = button.dataset.day;
+        const existingDay = state.schedule.days.includes(day);
+
+        state.schedule.days = existingDay
+          ? state.schedule.days.filter((item) => item !== day)
+          : [...state.schedule.days, day];
+
+        syncDraftToSelectedEntry();
+        persistSchedule();
+        renderProgram();
+      });
+    });
+
+    if (scheduleStartInput) {
+      scheduleStartInput.addEventListener("input", (event) => {
+        state.schedule.start = event.target.value;
+        syncDraftToSelectedEntry();
+        renderProgram();
+      });
+    }
+
+    if (scheduleEndInput) {
+      scheduleEndInput.addEventListener("input", (event) => {
+        state.schedule.end = event.target.value;
+        syncDraftToSelectedEntry();
+        renderProgram();
+      });
+    }
+
+    if (startAlarmRow) {
+      startAlarmRow.addEventListener("click", () => {
+        if (!state.schedule.enabled) {
+          return;
+        }
+
+        state.schedule.startEnabled = !state.schedule.startEnabled;
+        syncDraftToSelectedEntry();
+        persistSchedule();
+        addEvent(
+          state.schedule.startEnabled ? "Alarme de in&iacute;cio ativado" : "Alarme de in&iacute;cio desativado",
+          state.schedule.startEnabled
+            ? `O rob&ocirc; poder&aacute; ligar automaticamente &agrave;s ${state.schedule.start}.`
+            : "O hor&aacute;rio autom&aacute;tico de in&iacute;cio foi desligado.",
+          "blue"
+        );
+        checkSchedule();
+        renderAll();
+      });
+    }
+
+    if (endAlarmRow) {
+      endAlarmRow.addEventListener("click", () => {
+        if (!state.schedule.enabled) {
+          return;
+        }
+
+        state.schedule.endEnabled = !state.schedule.endEnabled;
+        syncDraftToSelectedEntry();
+        persistSchedule();
+        addEvent(
+          state.schedule.endEnabled ? "Alarme de t&eacute;rmino ativado" : "Alarme de t&eacute;rmino desativado",
+          state.schedule.endEnabled
+            ? `O rob&ocirc; poder&aacute; desligar automaticamente &agrave;s ${state.schedule.end}.`
+            : "O hor&aacute;rio autom&aacute;tico de t&eacute;rmino foi desligado.",
+          "blue"
+        );
+        checkSchedule();
+        renderAll();
+      });
+    }
+
+    if (slider) {
+      slider.addEventListener("input", (event) => {
+        state.speed = Number(event.target.value);
+        syncSpeedUI();
+        renderAll();
+      });
+    }
+
+    if (markAllBtn) {
+      markAllBtn.addEventListener("click", () => {
+        state.alertsRead = true;
+        renderAlerts();
+      });
+    }
+
+    routeButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        setRoute(button.dataset.route);
+      });
+    });
+
+    if (defineRouteBtn) {
+      defineRouteBtn.addEventListener("click", () => {
+        setRoute(state.selectedRoute, true);
+      });
+    }
+
+    if (startRouteBtn) {
+      startRouteBtn.addEventListener("click", () => {
+        if (state.isRunning && !state.isPaused) {
+          pauseRoute();
+        } else {
+          startRoute("manual");
+        }
+      });
+    }
+
+    if (operationToggleBtn) {
+      operationToggleBtn.addEventListener("click", () => {
+        if (state.isRunning && !state.isPaused) {
+          pauseRoute();
+        } else {
+          startRoute("manual");
+        }
+      });
+    }
+
+    if (autoModeToggle) {
+      autoModeToggle.addEventListener("click", () => {
+        state.autoMode = !state.autoMode;
+
+        if (state.autoMode) {
+          state.aeratorManual = false;
+        }
+
+        syncAeratorState(true);
+        addEvent(
+          state.autoMode ? "Modo autom&aacute;tico ativado" : "Modo autom&aacute;tico desativado",
+          state.autoMode
+            ? "O sistema voltou a decidir quando ligar o aerador e ajustar a opera&ccedil;&atilde;o."
+            : "O operador assumiu o controle direto do aerador.",
+          "blue"
+        );
+        renderAll();
+      });
+    }
+
+    if (soundToggle) {
+      soundToggle.addEventListener("click", () => {
+        state.soundAlerts = !state.soundAlerts;
+        addEvent(
+          state.soundAlerts ? "Alertas sonoros ativados" : "Alertas sonoros desativados",
+          state.soundAlerts ? "Avisos aud&iacute;veis ser&atilde;o emitidos nos eventos cr&iacute;ticos." : "A simula&ccedil;&atilde;o seguir&aacute; apenas com alertas visuais.",
+          "blue"
+        );
+        renderAll();
+      });
+    }
+
+    if (aeratorConnectToggle) {
+      aeratorConnectToggle.addEventListener("click", () => {
+        state.aeratorConnected = !state.aeratorConnected;
+
+        if (!state.aeratorConnected) {
+          state.aeratorManual = false;
+        }
+
+        syncAeratorState(false);
+        addEvent(
+          state.aeratorConnected ? "Aerador conectado" : "Aerador desconectado",
+          state.aeratorConnected ? "Controle e automa&ccedil;&atilde;o do aerador habilitados." : "O sistema seguir&aacute; monitorando, mas sem a&ccedil;&atilde;o de oxigena&ccedil;&atilde;o.",
+          state.aeratorConnected ? "green" : "yellow"
+        );
+        renderAll();
+      });
+    }
+
+    if (aeratorActionBtn) {
+      aeratorActionBtn.addEventListener("click", () => {
+        if (!state.aeratorConnected) {
+          addEvent("Aerador indispon&iacute;vel", "Conecte o aerador antes de tentar control&aacute;-lo manualmente.", "yellow");
+          renderAll();
+          return;
+        }
+
+        if (state.autoMode) {
+          addEvent("Controle manual bloqueado", "Desative o modo autom&aacute;tico para assumir o aerador manualmente.", "yellow");
+          renderAll();
+          return;
+        }
+
+        state.aeratorManual = !state.aeratorManual;
+        syncAeratorState(true);
+        renderAll();
+      });
+    }
+
+    if (solarModeToggle) {
+      solarModeToggle.addEventListener("click", () => {
+        state.solar.enabled = !state.solar.enabled;
+
+        if (!state.solar.enabled) {
+          syncSolarCharging(false, false);
+        }
+
+        persistSolar();
+        addEvent(
+          state.solar.enabled ? "Placa solar ativada" : "Placa solar desativada",
+          state.solar.enabled
+            ? "A recarga solar est&aacute; liberada para aumentar a bateria."
+            : "A recarga solar foi desligada pelo operador.",
+          state.solar.enabled ? "green" : "yellow"
+        );
+        renderAll();
+      });
+    }
+
+    function toggleSolarCharge() {
+      if (!state.solar.enabled) {
+        addEvent("Placa solar indispon&iacute;vel", "Ative a placa solar antes de iniciar a recarga.", "yellow");
+        renderAll();
+        return;
+      }
+
+      if (state.battery >= 100) {
+        addEvent("Bateria completa", "A bateria j&aacute; est&aacute; em 100%.", "green");
+        renderAll();
+        return;
+      }
+
+      syncSolarCharging(!state.solar.charging, true);
+      renderAll();
+    }
+
+    if (solarChargeBtn) {
+      solarChargeBtn.addEventListener("click", toggleSolarCharge);
+    }
+
+    if (dashboardSolarActionBtn) {
+      dashboardSolarActionBtn.addEventListener("click", toggleSolarCharge);
+    }
+
+    if (scheduleToggle) {
+      scheduleToggle.addEventListener("click", () => {
+        state.schedule.enabled = !state.schedule.enabled;
+        persistSchedule();
+        addEvent(
+          state.schedule.enabled ? "Programa&ccedil;&atilde;o ativada" : "Programa&ccedil;&atilde;o desativada",
+          state.schedule.enabled
+            ? `O rob&ocirc; poder&aacute; operar automaticamente entre ${state.schedule.start} e ${state.schedule.end}.`
+            : "A opera&ccedil;&atilde;o autom&aacute;tica foi suspensa.",
+          "blue"
+        );
+        checkSchedule();
+        renderAll();
+      });
+    }
+
+    if (saveScheduleBtn) {
+      saveScheduleBtn.addEventListener("click", () => {
+        const selectedEntry = getSelectedScheduleEntry();
+        const nextStart = scheduleStartInput ? scheduleStartInput.value : state.schedule.start;
+        const nextEnd = scheduleEndInput ? scheduleEndInput.value : state.schedule.end;
+
+        if (!selectedEntry) {
+          addEvent("Nenhum hor&aacute;rio selecionado", "Adicione ou selecione um hor&aacute;rio antes de salvar.", "yellow", { alert: true });
+          renderAll();
+          return;
+        }
+
+        if (!state.schedule.startEnabled && !state.schedule.endEnabled) {
+          addEvent("Programa&ccedil;&atilde;o incompleta", "Ative pelo menos o alarme de in&iacute;cio ou o de t&eacute;rmino.", "yellow", { alert: true });
+          renderAll();
+          return;
+        }
+
+        if (state.schedule.startEnabled && !nextStart) {
+          addEvent("Hor&aacute;rio inicial ausente", "Defina a hora de in&iacute;cio para salvar a programa&ccedil;&atilde;o.", "yellow", { alert: true });
+          renderAll();
+          return;
+        }
+
+        if (state.schedule.endEnabled && !nextEnd) {
+          addEvent("Hor&aacute;rio final ausente", "Defina a hora de t&eacute;rmino para salvar a programa&ccedil;&atilde;o.", "yellow", { alert: true });
+          renderAll();
+          return;
+        }
+
+        if (state.schedule.startEnabled && state.schedule.endEnabled && parseTimeToMinutes(nextStart) >= parseTimeToMinutes(nextEnd)) {
+          addEvent("Hor&aacute;rio inv&aacute;lido", "Defina um in&iacute;cio menor que o t&eacute;rmino para salvar a programa&ccedil;&atilde;o.", "yellow", { alert: true });
+          renderAll();
+          return;
+        }
+
+        if (!state.schedule.days.length) {
+          addEvent("Dias n&atilde;o selecionados", "Escolha pelo menos um dia da semana para a programa&ccedil;&atilde;o.", "yellow", { alert: true });
+          renderAll();
+          return;
+        }
+
+        state.schedule.start = nextStart;
+        state.schedule.end = nextEnd;
+        selectedEntry.start = nextStart;
+        selectedEntry.end = nextEnd;
+        selectedEntry.startEnabled = state.schedule.startEnabled;
+        selectedEntry.endEnabled = state.schedule.endEnabled;
+        selectedEntry.days = [...state.schedule.days];
+        selectedEntry.lastAutoStartKey = "";
+        selectedEntry.autoTriggered = false;
+        persistSchedule();
+
+        addEvent(
+          "Programa&ccedil;&atilde;o atualizada",
+          `Hor&aacute;rio ${nextStart} - ${nextEnd} salvo em ${formatSelectedDays(state.schedule.days)}.`,
+          "green"
+        );
+        checkSchedule();
+        renderAll();
+      });
+    }
+
+    if (shutdownRobotBtn) {
+      shutdownRobotBtn.addEventListener("click", () => {
+        shutdownOperation();
+      });
+    }
+
+    directionButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        nudgeRobot(button.dataset.direction);
+      });
+    });
+
+    loadPersistedState();
+    syncSpeedUI();
+    setToggleState(autoModeToggle, state.autoMode);
+    setToggleState(soundToggle, state.soundAlerts);
+    setToggleState(aeratorConnectToggle, state.aeratorConnected);
+    setToggleState(solarModeToggle, state.solar.enabled);
+
+    addEvent("Sistema pronto", "Mapa inteligente dispon&iacute;vel para definir e iniciar uma rota.", "blue");
+    addEvent("Aerador conectado", "Controle autom&aacute;tico liberado para aumentar o oxig&ecirc;nio da &aacute;gua.", "green");
+
+    checkSchedule();
+    renderAll();
+    showScreen("login");
+
+    window.setInterval(updateSimulation, 250);
+  </script>
+</body>
+</html>
+
+
